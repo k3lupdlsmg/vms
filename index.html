@@ -106,6 +106,9 @@ button.stat:hover,.stat.on{background:#f2f8fc}.stat.on{box-shadow:0 0 0 2px var(
 .pager{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;font-size:.9rem;color:var(--mute)}
 .pager>div{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.pager select{width:auto;padding:5px 8px}.pager button:disabled{cursor:not-allowed}
 .fpv{width:100%;max-height:440px;object-fit:contain;background:#000;border-radius:8px}
+[hidden]{display:none!important}
+.btnlink{flex:1;text-align:center;text-decoration:none;background:var(--blue);color:#fff;border:1px solid var(--blue);border-radius:7px;padding:10px 16px}
+.warn{background:#fff7e6;border:1px solid #f59e0b;color:#7a4a00;border-radius:10px;padding:12px 16px;margin-bottom:14px;font-size:.92rem}
 #printArea{display:none}
 @media print{body>*:not(#printArea){display:none!important}#printArea{display:block!important}body{background:#fff}}
 @page{size:A4 landscape;margin:8mm}
@@ -153,7 +156,11 @@ async function api(fn, ...args) {
     body: JSON.stringify({ action: fn, args })
   });
   const json = await res.json();
-  if (!json.ok) throw new Error(json.error || 'Terjadi kesalahan saat menghubungi server.');
+  if (!json.ok) {
+    const er = json.error || 'Terjadi kesalahan saat menghubungi server.';
+    if (/^Aksi tidak dikenali/.test(er)) throw new Error('Server Apps Script masih versi lama (' + er + '). Buka Apps Script > Deploy > Manage deployments > Edit > New version > Deploy.');
+    throw new Error(er);
+  }
   return json.data;
 }
 
