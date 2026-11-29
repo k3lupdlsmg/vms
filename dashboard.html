@@ -106,6 +106,9 @@ button.stat:hover,.stat.on{background:#f2f8fc}.stat.on{box-shadow:0 0 0 2px var(
 .pager{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;font-size:.9rem;color:var(--mute)}
 .pager>div{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.pager select{width:auto;padding:5px 8px}.pager button:disabled{cursor:not-allowed}
 .fpv{width:100%;max-height:440px;object-fit:contain;background:#000;border-radius:8px}
+[hidden]{display:none!important}
+.btnlink{flex:1;text-align:center;text-decoration:none;background:var(--blue);color:#fff;border:1px solid var(--blue);border-radius:7px;padding:10px 16px}
+.warn{background:#fff7e6;border:1px solid #f59e0b;color:#7a4a00;border-radius:10px;padding:12px 16px;margin-bottom:14px;font-size:.92rem}
 #printArea{display:none}
 @media print{body>*:not(#printArea){display:none!important}#printArea{display:block!important}body{background:#fff}}
 @page{size:A4 landscape;margin:8mm}
@@ -155,7 +158,11 @@ async function api(fn, ...args) {
     body: JSON.stringify({ action: fn, args })
   });
   const json = await res.json();
-  if (!json.ok) throw new Error(json.error || 'Terjadi kesalahan saat menghubungi server.');
+  if (!json.ok) {
+    const er = json.error || 'Terjadi kesalahan saat menghubungi server.';
+    if (/^Aksi tidak dikenali/.test(er)) throw new Error('Server Apps Script masih versi lama (' + er + '). Buka Apps Script > Deploy > Manage deployments > Edit > New version > Deploy.');
+    throw new Error(er);
+  }
   return json.data;
 }
 
@@ -328,7 +335,40 @@ function modal(html, wide) { $('modal').innerHTML = `<div class="${wide ? 'wide'
 function closeModal() { clearInterval(qrTimer); stopCameraStream(); $('modal').hidden = true; }
 
 /* ---------- Dashboard satpam ---------- */
+// Template pesan WhatsApp setelah tamu keluar. Gunakan {nama} dan {petugas}. Petugas dapat mengubah isi pesan sebelum mengirim.
+const WA_TEMPLATE = `Yth. Bapak/Ibu {nama},
+
+Terima kasih telah berkunjung ke PT PLN (Persero) UPDL Semarang.
+
+Kami berharap kunjungan Bapak/Ibu berjalan lancar dan menyenangkan. Mohon berkenan menyampaikan pesan dan kesan Bapak/Ibu selama berkunjung, baik tentang pelayanan petugas maupun fasilitas kami, dengan membalas pesan ini. Masukan Bapak/Ibu sangat berarti bagi kami untuk terus meningkatkan pelayanan.
+
+Hormat kami,
+{petugas}
+UPDL Semarang`;
 let FILTER = 'semua', PAGE = 1, PSIZE = 10;
+
+// Nomor handphone -> format internasional WhatsApp (0812... -> 62812...). Kosong jika tidak valid.
+function waNumber(raw) {
+  const p = String(raw || '').trim(), plus = p.startsWith('+');
+  let d = p.replace(/\D/g, '');
+  if (!d) return '';
+  if (!plus) {
+    if (d.startsWith('00')) d = d.slice(2);
+    else if (d.startsWith('0')) d = '62' + d.slice(1);
+    else if (d.startsWith('8')) d = '62' + d;
+  }
+  if (d.startsWith('620')) d = '62' + d.slice(3);
+  return d.length >= 10 && d.length <= 15 ? d : '';
+}
+function openWhatsApp(g, petugas, tab) {
+  const num = waNumber(g.NoHP);
+  if (!num) { if (tab) tab.close(); return; }
+  const text = WA_TEMPLATE.replace(/\{nama\}/g, g.Nama).replace(/\{petugas\}/g, petugas || 'Petugas Keamanan');
+  const url = 'https://wa.me/' + num + '?text=' + encodeURIComponent(text);
+  if (tab && !tab.closed) { tab.location.href = url; return; }
+  modal(`<h2>Tamu tercatat keluar</h2><p>Browser memblokir tab baru. Klik tombol di bawah untuk mengirim ucapan terima kasih lewat WhatsApp.</p>
+  <div class="row"><button class="ghost" onclick="closeModal()">Tutup</button><a class="btnlink" href="${esc(url)}" target="_blank" rel="noopener" onclick="closeModal()">Kirim WhatsApp</a></div>`);
+}
 const FILTERS = { semua: 'Semua', tunggu: 'Menunggu diproses', masuk: 'Tamu hari ini', dalam: 'Tamu di dalam', keluar: 'Tamu keluar', jadwal: 'Terjadwal datang' };
 
 function renderLogin(msg) {
@@ -350,19 +390,31 @@ function renderLogin(msg) {
   pinInput.onkeydown = (e) => { if (e.key === 'Enter') go(); };
 }
 
+// Memastikan Apps Script sudah di-deploy versi terbaru (kalau belum, tampil peringatan di dashboard)
+async function checkServer() {
+  try {
+    const j = await (await fetch(API_URL + '?api=1')).json();
+    const need = ['submitGuest', 'listGuests', 'approveGuest', 'checkoutGuest', 'getPhoto', 'saveSignedForm', 'getSignedForm'];
+    if (!j.actions || need.some((a) => !j.actions.includes(a))) {
+      const w = $('warn');
+      if (w) { w.hidden = false; w.innerHTML = '<b>Server Apps Script belum versi terbaru.</b> Fitur foto form tamu belum bisa dipakai. Buka Apps Script, tempel Code.gs terbaru, lalu <b>Deploy &gt; Manage deployments &gt; Edit (ikon pensil) &gt; Version: New version &gt; Deploy</b>.'; }
+    }
+  } catch (e) {}
+}
+
 async function refresh() { DATA = await api('listGuests', PIN); notify(); }
 
 function renderDash() {
   $('who').innerHTML = `<button id="bell" class="ghost sm" onclick="toggleNP(event)">&#128276; Notifikasi <span id="bc" class="bc" hidden>0</span></button><button class="ghost sm" onclick="PIN='';renderLogin()">Keluar</button>
   <div id="np" class="np" hidden><div class="nph"><b>Registrasi menunggu</b><button class="ghost sm" id="snd" onclick="toggleSound()"></button></div><div id="npList"></div></div>`;
   const cards = [['masuk', 's1', 'Tamu hari ini (orang masuk)'], ['dalam', 's2', 'Jumlah tamu di dalam'], ['keluar', 's3', 'Jumlah tamu keluar'], ['jadwal', 's4', 'Tamu terjadwal datang']];
-  $('app').innerHTML = `<div class="stats">${cards.map(([k, i, t]) => `<button type="button" class="stat" data-f="${k}" onclick="setFilter('${k}')"><b id="${i}">0</b><span>${t}</span>${k === 'masuk' ? '<small id="sw"></small>' : ''}<em>Lihat detail &rsaquo;</em></button>`).join('')}</div>
+  $('app').innerHTML = `<div id="warn" class="warn" hidden></div><div class="stats">${cards.map(([k, i, t]) => `<button type="button" class="stat" data-f="${k}" onclick="setFilter('${k}')"><b id="${i}">0</b><span>${t}</span>${k === 'masuk' ? '<small id="sw"></small>' : ''}<em>Lihat detail &rsaquo;</em></button>`).join('')}</div>
   <div class="card" style="margin-top:16px"><div class="bar"><input id="q" placeholder="Cari nama, instansi, bertemu, nomor kartu, kendaraan"><button onclick="openInput()">+ Input tamu</button><button class="ghost" onclick="reload()">Muat ulang</button></div>
   <div class="chips" id="chips"></div>
   <div class="tw"><table><thead><tr><th>Daftar</th><th>Tamu</th><th>Bertemu</th><th>Kartu</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="rows"></tbody></table></div>
   <div id="none" style="color:var(--mute);padding:12px 0" hidden>Tidak ada data tamu.</div><div class="pager" id="pager"></div></div>`;
   $('q').oninput = () => { PAGE = 1; draw(); };
-  draw(); updateBell(); clearInterval(timer); timer = setInterval(reload, 25000);
+  draw(); updateBell(); clearInterval(timer); timer = setInterval(reload, 25000); checkServer();
 }
 function setFilter(k) { FILTER = FILTER === k && k !== 'semua' ? 'semua' : k; PAGE = 1; draw(); }
 function goPage(n) { PAGE = Math.max(1, n); draw(); }
@@ -432,39 +484,58 @@ function openApprove(id) {
     <div><div class="pbox" id="pbox" data-id="${esc(id)}">${g.hasFoto ? 'Memuat foto&hellip;' : ICON}</div>
       <div class="pinfo"><b>${esc(g.Nama)}</b> (${esc(g.JumlahOrang)} orang)<small>${esc(g.Instansi)}</small><small>Bertemu: ${esc(g.BertemuDengan)} &middot; ${esc(g.Keperluan)}</small></div></div>
     <div>
-      <label>Warna kartu visitor</label><input id="wk" list="wl" autocomplete="off"><datalist id="wl"><option>Hijau<option>Biru<option>Kuning<option>Merah</datalist>
-      <label>Nomor kartu visitor</label><input id="nk" autocomplete="off">
-      <label>Nama petugas satpam</label><input id="pt" value="${esc(store.get('petugas'))}">
+      <label for="wk">Warna kartu visitor</label>
+      <select id="wk"><option value="">Pilih warna kartu</option><option>Hijau</option><option>Biru</option><option>Kuning</option><option>Merah</option></select>
+      <label for="nk">Nomor kartu visitor</label><input id="nk" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" placeholder="Angka saja">
+      <label for="pt">Nama petugas satpam</label><input id="pt" value="${esc(store.get('petugas'))}">
       <div class="err" id="err"></div>
       <div class="row"><button class="ghost" onclick="closeModal()">Batal</button><button id="ok">Submit</button></div>
     </div>
   </div>`, true);
+  $('nk').oninput = () => { $('nk').value = $('nk').value.replace(/\D/g, ''); };
   if (g.hasFoto) {
     api('getPhoto', PIN, id).then((p) => {
       const b = $('pbox'); if (b && b.dataset.id === id) b.innerHTML = p ? `<img src="${esc(p)}" alt="Foto tamu">` : ICON;
     }).catch(() => { const b = $('pbox'); if (b && b.dataset.id === id) b.textContent = 'Foto gagal dimuat'; });
   }
-  $('ok').onclick = () => withBusy(async () => {
-    $('ok').disabled = true;
-    try {
-      store.set('petugas', $('pt').value.trim());
-      await api('approveGuest', PIN, id, { warna: $('wk').value, noKartu: $('nk').value, petugas: $('pt').value });
-      await refresh(); draw();
-      modal(`<h2>Data tersimpan</h2><p>${esc(g.Nama)} tercatat masuk.</p><div class="row"><button class="ghost" onclick="closeModal()">Close</button><button onclick="closeModal();printGuest('${esc(id)}')">Cetak form tamu</button></div>`);
-    } catch (e) { $('err').textContent = e.message; $('ok').disabled = false; }
-  }, 'Menyimpan data...');
+  $('ok').onclick = () => {
+    if (!$('wk').value) { $('err').textContent = 'Pilih warna kartu visitor.'; return; }
+    if (!/^\d+$/.test($('nk').value)) { $('err').textContent = 'Nomor kartu hanya boleh berisi angka.'; return; }
+    return withBusy(async () => {
+      $('ok').disabled = true;
+      try {
+        store.set('petugas', $('pt').value.trim());
+        await api('approveGuest', PIN, id, { warna: $('wk').value, noKartu: $('nk').value, petugas: $('pt').value });
+        await refresh(); draw();
+        modal(`<h2>Data tersimpan</h2><p>${esc(g.Nama)} tercatat masuk.</p><div class="row"><button class="ghost" onclick="closeModal()">Close</button><button onclick="closeModal();printGuest('${esc(id)}')">Cetak form tamu</button></div>`);
+      } catch (e) { $('err').textContent = e.message; $('ok').disabled = false; }
+    }, 'Menyimpan data...');
+  };
 }
 
 function openOut(id) {
-  const g = guest(id);
-  modal(`<h2>Tamu keluar: ${esc(g.Nama)}</h2><label>Jam keluar</label><input id="jm" type="time" value="${nowHM()}">
-  <label>Nama petugas satpam yang jaga</label><input id="pt" value="${esc(store.get('petugas'))}"><div class="err" id="err"></div>
+  const g = guest(id), num = waNumber(g.NoHP);
+  modal(`<h2>Tamu keluar: ${esc(g.Nama)}</h2><label for="jm">Jam keluar</label><input id="jm" type="time" value="${nowHM()}">
+  <label for="pt">Nama petugas satpam yang jaga</label><input id="pt" value="${esc(store.get('petugas'))}">
+  <label class="chk" style="margin-top:14px"><input type="checkbox" id="sendWa" ${num ? 'checked' : 'disabled'}> Kirim ucapan terima kasih lewat WhatsApp</label>
+  <div class="cd" style="font-size:.85rem">${num ? 'Dikirim ke +' + esc(num) : 'Nomor handphone tamu tidak valid, WhatsApp tidak dapat dikirim.'}</div>
+  <div class="err" id="err"></div>
   <div class="row"><button class="ghost" onclick="closeModal()">Batal</button><button id="ok">Simpan keluar</button></div>`);
-  $('ok').onclick = () => withBusy(async () => {
-    $('ok').disabled = true;
-    try { store.set('petugas', $('pt').value.trim()); await api('checkoutGuest', PIN, id, { jam: $('jm').value, petugas: $('pt').value }); await refresh(); draw(); closeModal(); }
-    catch (e) { $('err').textContent = e.message; $('ok').disabled = false; }
-  }, 'Menyimpan data...');
+  $('ok').onclick = () => {
+    if (BUSY) return;
+    const wantWa = $('sendWa').checked;
+    const tab = wantWa ? window.open('', '_blank') : null;   // dibuka saat klik agar tidak diblokir browser
+    return withBusy(async () => {
+      $('ok').disabled = true;
+      try {
+        const petugas = $('pt').value.trim();
+        store.set('petugas', petugas);
+        await api('checkoutGuest', PIN, id, { jam: $('jm').value, petugas: $('pt').value });
+        await refresh(); draw(); closeModal();
+        if (wantWa) openWhatsApp(g, petugas, tab);
+      } catch (e) { if (tab) tab.close(); $('err').textContent = e.message; $('ok').disabled = false; }
+    }, 'Menyimpan data...');
+  };
 }
 
 async function showPhoto(id) {
@@ -514,10 +585,10 @@ function openFormPhoto(id) {
     c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
     showShot(c.toDataURL('image/jpeg', 0.78));
   };
-  $('fSave').onclick = () => withBusy(async () => {
+  $('fSave').onclick = () => { if (!shot) { $('camErr').textContent = 'Ambil foto terlebih dahulu.'; return; } return withBusy(async () => {
     try { await api('saveSignedForm', PIN, id, shot); await refresh(); draw(); closeModal(); }
     catch (e) { $('camErr').textContent = e.message; }
-  }, 'Menyimpan foto form...');
+  }, 'Menyimpan foto form...'); };
   startCam();
 }
 async function viewFormPhoto(id) {
@@ -620,6 +691,6 @@ function printGuest(id) {
 
 /* ---------- Mulai ---------- */
 renderLogin();
-</script>  
+</script>
 </body>
 </html>
