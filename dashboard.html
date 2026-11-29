@@ -378,6 +378,11 @@ function rowHTML(r, t, isFut) {
   if (r.Status === 'Di Dalam') act += `<button class="sm" onclick="openOut('${id}')">Tamu keluar</button><button class="sm ghost" onclick="printGuest('${id}')">Cetak form tamu</button>`;
   if (r.Status === 'Keluar') act += `<button class="sm" onclick="openFormPhoto('${id}')">${r.hasForm ? 'Foto ulang form' : 'Foto form tamu'}</button>` + (r.hasForm ? `<button class="sm ghost" onclick="viewFormPhoto('${id}')">Lihat foto form</button>` : '');
   if (r.hasFoto) act += `<button class="sm ghost" onclick="showPhoto('${id}')">Foto wajah</button>`;
+
+  <button onclick="kirimWA()">
+        Kirim WhatsApp
+  </button>
+
   return `<tr><td>${esc((r.WaktuDaftar || '').slice(0, 10) === t ? '' : (r.WaktuDaftar || '').slice(5, 10) + ' ')}${hm(r.WaktuDaftar)}</td>
   <td><b>${esc(r.Nama)}</b> (${esc(r.JumlahOrang)})<div class="sub">${esc(r.Instansi)}${r.NomorKendaraan ? ' &middot; ' + esc(r.NomorKendaraan) : ''}</div></td>
   <td>${esc(r.BertemuDengan)}<div class="sub">${esc(r.Keperluan)}</div></td>
