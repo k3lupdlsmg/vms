@@ -378,11 +378,6 @@ function rowHTML(r, t, isFut) {
   if (r.Status === 'Di Dalam') act += `<button class="sm" onclick="openOut('${id}')">Tamu keluar</button><button class="sm ghost" onclick="printGuest('${id}')">Cetak form tamu</button>`;
   if (r.Status === 'Keluar') act += `<button class="sm" onclick="openFormPhoto('${id}')">${r.hasForm ? 'Foto ulang form' : 'Foto form tamu'}</button>` + (r.hasForm ? `<button class="sm ghost" onclick="viewFormPhoto('${id}')">Lihat foto form</button>` : '');
   if (r.hasFoto) act += `<button class="sm ghost" onclick="showPhoto('${id}')">Foto wajah</button>`;
-
-  <button onclick="kirimWA()">
-        Kirim WhatsApp
-  </button>
-
   return `<tr><td>${esc((r.WaktuDaftar || '').slice(0, 10) === t ? '' : (r.WaktuDaftar || '').slice(5, 10) + ' ')}${hm(r.WaktuDaftar)}</td>
   <td><b>${esc(r.Nama)}</b> (${esc(r.JumlahOrang)})<div class="sub">${esc(r.Instansi)}${r.NomorKendaraan ? ' &middot; ' + esc(r.NomorKendaraan) : ''}</div></td>
   <td>${esc(r.BertemuDengan)}<div class="sub">${esc(r.Keperluan)}</div></td>
@@ -625,100 +620,6 @@ function printGuest(id) {
 
 /* ---------- Mulai ---------- */
 renderLogin();
-</script>
-
-
-
-
-
-<style>
-body {
-    font-family: Arial, sans-serif;
-    background: #f1f5f9;
-    min-height: 100vh;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    margin: 0;
-}
-
-.container {
-    text-align: center;
-    background: white;
-    padding: 35px;
-    border-radius: 15px;
-    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
-    width: 85%;
-    max-width: 350px;
-}
-
-h2 {
-    color: #166534;
-    margin-bottom: 25px;
-}
-
-button {
-    width: 100%;
-    padding: 16px;
-    background: #25D366;
-    color: white;
-    border: none;
-    border-radius: 10px;
-    font-size: 16px;
-    font-weight: bold;
-    cursor: pointer;
-}
-
-button:hover {
-    background: #1da851;
-}
-
-</style>
-</head>
-
-<body>
-
-<div class="container">
-
-    <h2>Notifikasi WhatsApp</h2>
-
-    <button onclick="kirimWA()">
-        Kirim WhatsApp
-    </button>
-
-</div>
-
-<script>
-
-function kirimWA() {
-
-    // NOMOR TUJUAN
-    const nomor = "6281234567890";
-
-    // TEMPLATE PESAN
-    const pesan = `Yth. Bapak/Ibu,
-
-Dengan hormat,
-
-Kami informasikan bahwa terdapat pemberitahuan yang perlu disampaikan kepada Bapak/Ibu.
-
-Demikian informasi ini kami sampaikan. Terima kasih atas perhatian dan kerja samanya.
-
-Salam,
-PLN UPDL Semarang`;
-
-    // BUKA WHATSAPP
-    const url = "https://wa.me/" + nomor +
-                "?text=" + encodeURIComponent(pesan);
-
-    window.location.href = url;
-
-}
-
-</script>
-
-
-  
-  
+</script>  
 </body>
 </html>
