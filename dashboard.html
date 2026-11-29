@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard Satpam — PLN UPDL Semarang</title>
+<style>
+:root{--ov:.55;--bg:#eef3f7;--card:#fff;--ink:#13293d;--mute:#5b6b7a;--line:#d5dee6;--blue:#0b5c8e;--yel:#f4c400;--bad:#b3261e;--ok:#17734a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,sans-serif}
+.top{background:var(--blue);color:#fff;padding:14px 20px;border-bottom:5px solid var(--yel);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.top h1{margin:0;font-size:1.35rem}.top p{margin:0;opacity:.9}
+main{max-width:1050px;margin:0 auto;padding:18px 14px 40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:16px}
+h2{margin:0 0 12px;font-size:1.1rem}
+label{display:block;margin:12px 0 4px;font-size:.92rem;color:var(--mute)}
+input,select,textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:7px;font:inherit;background:#fff;color:var(--ink)}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+.grid{display:grid;gap:0 14px;grid-template-columns:1fr 1fr}
+@media(max-width:700px){.grid{grid-template-columns:1fr}}
+button{font:inherit;cursor:pointer;border:1px solid var(--blue);background:var(--blue);color:#fff;border-radius:7px;padding:10px 16px}
+button.ghost{background:#fff;color:var(--blue)}button.sm{padding:5px 10px;font-size:.88rem}
+button.big{width:100%;margin-top:18px;padding:14px;font-size:1.05rem}
+button:disabled{opacity:.6;cursor:wait}
+.err{color:var(--bad);min-height:1.4em;margin-top:8px}
+.chks{display:flex;flex-wrap:wrap}.chk{display:inline-flex;align-items:center;gap:6px;margin:4px 18px 4px 0;color:var(--ink);font-size:1rem}.chk input{width:auto}
+.photo{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.photo img{width:120px;height:120px;object-fit:cover;border-radius:8px;border:1px solid var(--line);background:var(--bg)}
+.cam-box{display:flex;flex-direction:column;gap:10px;align-items:center}
+.cam-box video{width:100%;max-height:440px;background:#000;border-radius:8px;object-fit:cover}
+.cam-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;width:100%}
+.welcome{text-align:center;padding:50px 16px}.welcome h2{font-size:1.8rem;margin-bottom:6px}.welcome .nm{font-size:2.2rem;font-weight:700;color:var(--blue);margin:10px 0}
+.stats{display:grid;gap:14px;grid-template-columns:repeat(4,1fr)}
+@media(max-width:900px){.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:480px){.stats{grid-template-columns:1fr}}
+.stat{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--blue);border-radius:10px;padding:14px 18px}
+.stat b{display:block;font-size:2.2rem;line-height:1.1}.stat span{color:var(--mute)}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}.bar input{flex:1;min-width:200px}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:.94rem}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mute);font-size:.85rem}
+td .sub{color:var(--mute);font-size:.85rem}td button{margin:2px 2px 2px 0}
+.tag{padding:2px 9px;border-radius:99px;font-size:.82rem;border:1px solid var(--line)}
+.tag.Menunggu{background:#f59e0b;border-color:#f59e0b;color:#1f1300;font-weight:600}.tag.Di{color:var(--ok);border-color:var(--ok)}.tag.Keluar{background:#e5e9ed;border-color:#d3d9de;color:#9aa5af}
+.tag.Terjadwal{background:#dbeafe;border-color:#93c5fd;color:#1e3a8a;font-weight:600}
+.modal{position:fixed;inset:0;background:rgba(10,25,40,.55);display:flex;align-items:center;justify-content:center;padding:14px;z-index:9}
+.modal[hidden]{display:none}.modal>div{background:#fff;border-radius:12px;padding:20px;width:100%;max-width:460px;max-height:92vh;overflow:auto}
+.modal .row{display:flex;gap:10px;margin-top:16px}.modal .row button{flex:1}
+.modal img.big{width:100%;border-radius:8px}
+body.landing{background:linear-gradient(rgba(255,255,255,var(--ov)),rgba(255,255,255,var(--ov))),var(--bgimg,none) center/cover no-repeat fixed;background-color:var(--bg)}
+.hero{position:relative;min-height:calc(100vh - 150px);display:flex;align-items:center;justify-content:center;padding:16px}
+.panel{background:linear-gradient(135deg,rgba(11,92,142,.82),rgba(10,61,95,.82));backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);color:#fff;border-radius:14px;padding:42px 56px;text-align:center;max-width:780px;width:100%;box-shadow:0 12px 32px rgba(10,40,70,.35)}
+@media(max-width:600px){.panel{padding:30px 20px}}
+.panel h2{font-size:clamp(1.4rem,min(5vw,7.5vh),3rem);line-height:1.2;margin:0 0 10px;text-shadow:0 2px 8px rgba(0,0,0,.4)}
+.panel p{font-size:1.15rem;margin:0 0 26px}
+.cta-row{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+.cta{font-size:1.25rem;padding:16px 30px;background:var(--yel);color:#13293d;border:0;font-weight:700;border-radius:10px}
+.cta.alt{background:#fff;color:var(--blue)}
+.petugas{position:absolute;right:14px;bottom:10px;color:var(--blue);font-size:.85rem;text-decoration:underline;cursor:pointer;background:rgba(255,255,255,.8);border:0;border-radius:6px;padding:4px 10px}
+.qrbox{text-align:center;max-width:520px;margin:20px auto}.qr img{width:min(80vw,320px);height:auto;image-rendering:pixelated;border:1px solid var(--line);border-radius:8px;padding:6px;background:#fff}
+.cd{color:var(--mute)}.stat small{display:block;color:var(--mute);font-size:.8rem}
+#who{position:relative;display:flex;gap:8px;align-items:center}
+.bc[hidden]{display:none}
+.bc{display:inline-block;min-width:20px;padding:0 6px;border-radius:99px;background:#d92d20;color:#fff;font-size:.78rem;font-weight:700;text-align:center;margin-left:4px}
+#bell.on{border-color:#d92d20;color:#b42318;font-weight:600}
+.np{position:absolute;right:0;top:calc(100% + 10px);width:min(92vw,400px);background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 30px rgba(10,40,70,.3);z-index:8;max-height:70vh;overflow:auto}
+.np[hidden]{display:none}.nph{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff}
+.ni{display:block;width:100%;text-align:left;background:#fff;color:var(--ink);border:0;border-bottom:1px solid var(--line);border-radius:0;padding:10px 12px;position:relative}
+.ni:hover{background:#fff7e6}.ni small{display:block;color:var(--mute);font-size:.82rem}.ni i{position:absolute;right:12px;top:12px;font-style:normal;color:var(--blue);font-weight:600}
+#toasts{position:fixed;top:12px;right:12px;z-index:20;display:flex;flex-direction:column;gap:8px;width:min(92vw,360px)}
+.toast{text-align:left;background:#fff;color:var(--ink);border:1px solid #f59e0b;border-left:8px solid #f59e0b;border-radius:10px;padding:12px 14px;box-shadow:0 10px 26px rgba(10,40,70,.3);animation:tin .25s ease-out}
+.toast b{display:block;color:#b45309}.toast span{display:block}.toast small{color:var(--blue);font-size:.82rem}
+@keyframes tin{from{transform:translateY(-10px);opacity:0}to{transform:none;opacity:1}}
+body.landing .top{display:none}
+body.landing{overflow:hidden;height:100vh;height:100dvh}
+body.landing main{padding:0;max-width:none;height:100vh;height:100dvh}
+body.landing .hero{min-height:0;height:100%;padding:12px}
+.brand{margin-top:30px;padding-top:14px;border-top:2px solid rgba(255,255,255,.9);font-size:1.1rem;letter-spacing:.04em}
+.modal>div.wide{max-width:820px}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+@media(max-width:700px){.split{grid-template-columns:1fr}}
+.pbox{aspect-ratio:3/4;max-height:56vh;width:100%;background:#dfe7ee;border-radius:10px;overflow:hidden;display:flex;align-items:center;justify-content:center;color:var(--mute);text-align:center;font-size:.9rem}
+.pbox img{width:100%;height:100%;object-fit:cover}
+.pinfo{margin-top:10px;font-size:.92rem;line-height:1.45}.pinfo small{display:block;color:var(--mute)}
+@media(max-height:560px){.panel{padding:18px 22px}.brand{margin-top:14px;padding-top:8px}.panel p{margin-bottom:12px}}
+.panel{max-height:100%}
+.busy{position:fixed;inset:0;background:rgba(10,25,40,.55);display:flex;align-items:center;justify-content:center;z-index:50}
+.busy[hidden]{display:none}
+.busybox{background:#fff;border-radius:14px;padding:22px 34px;text-align:center;box-shadow:0 12px 30px rgba(0,0,0,.3)}
+.busybox p{margin:8px 0 0;font-weight:600}
+.hg{width:76px;height:76px;animation:hgflip 1.8s ease-in-out infinite}
+.hg .frame{fill:#13293d}.hg .glass{fill:rgba(11,92,142,.08);stroke:#13293d;stroke-width:2.4;stroke-linejoin:round}
+.hg .sand{fill:#f59e0b;transform-box:fill-box;transform-origin:50% 100%}
+.hg .st{animation:sandtop 1.8s linear infinite}.hg .sb{animation:sandbot 1.8s linear infinite}
+.hg .stream{stroke:#f59e0b;stroke-width:1.6;animation:stream 1.8s linear infinite}
+@keyframes hgflip{0%,78%{transform:rotate(0)}100%{transform:rotate(180deg)}}
+@keyframes sandtop{0%{transform:scaleY(1)}78%,100%{transform:scaleY(0)}}
+@keyframes sandbot{0%{transform:scaleY(0)}78%,100%{transform:scaleY(1)}}
+@keyframes stream{0%,76%{opacity:1}78%,100%{opacity:0}}
+.pv{width:120px;height:120px;border-radius:8px;border:1px solid var(--line);background:var(--bg);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.pv svg{width:62%;height:62%;fill:#a3b1be}.photo .pv img{width:100%;height:100%;border:0;border-radius:0}
+.pbox svg{width:34%;fill:#a3b1be}
+button.stat{text-align:left;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-left:6px solid var(--blue);border-radius:10px;padding:14px 18px;cursor:pointer;width:100%}
+button.stat:hover,.stat.on{background:#f2f8fc}.stat.on{box-shadow:0 0 0 2px var(--blue)}
+.stat em{display:block;font-style:normal;color:var(--blue);font-size:.8rem;margin-top:4px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.pager{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;font-size:.9rem;color:var(--mute)}
+.pager>div{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.pager select{width:auto;padding:5px 8px}.pager button:disabled{cursor:not-allowed}
+.fpv{width:100%;max-height:440px;object-fit:contain;background:#000;border-radius:8px}
+#printArea{display:none}
+@media print{body>*:not(#printArea){display:none!important}#printArea{display:block!important}body{background:#fff}}
+@page{size:A4 landscape;margin:8mm}
+.pf{display:grid;grid-template-columns:1fr 1fr;font:8.8pt/1.3 Arial,Helvetica,sans-serif;color:#000}
+.pg:first-child{padding-right:5mm;border-right:1px dashed #888}.pg:last-child{padding-left:5mm}
+.hd{width:100%;border-collapse:collapse;margin-bottom:6px}.hd td{border:1px solid #000;padding:3px 6px;vertical-align:middle}
+.hd .lg{width:16%;font-size:16pt;color:#0b5c8e;text-align:center}.hd .tt{text-align:center;font-weight:700;font-size:10.5pt}.hd .mt{width:22%;font-size:6.5pt;line-height:1.35}
+.dz{border-collapse:collapse;margin:0 auto 6px;width:62%}.dz td{border:1px solid #000;text-align:center;font-size:7pt;height:12px;padding:0 3px}
+.fr{display:flex;padding:2px 0}.fr>span:first-child{width:27%}.fr>span:last-child{flex:1;border-bottom:1px dotted #000;min-height:1.25em}
+.cb{display:inline-block;width:12px;height:12px;border:1px solid #000;vertical-align:middle;margin:0 3px 0 6px;text-align:center;line-height:11px;font-size:9pt}
+.pf ol{margin:3px 0 4px;padding-left:16px}
+.sg{display:flex;justify-content:space-between;margin-top:4px;text-align:center}.sg div{width:31%;height:82px;font-size:7.8pt}
+.s2 h4{margin:4px 0 1px;font-size:7.2pt}.s2 p,.s2 li{font-size:6.7pt;line-height:1.27;margin:0}.s2 ol{margin:0;padding-left:14px}
+.st{font-size:6.9pt;line-height:1.27;margin-top:5px}.st ol{margin:1px 0;padding-left:14px}
+.st .ttd{text-align:right;padding-right:30px;margin-top:2px}
+</style>
+</head>
+<body>
+<div class="top"><div><h1>Visitor Management System</h1><p>PLN UPDL Semarang &middot; Dashboard Satpam</p></div><div id="who"></div></div>
+<main id="app"></main>
+<div id="modal" class="modal" hidden></div>
+<div id="printArea"></div>
+<div id="toasts"></div>
+<div id="busy" class="busy" hidden><div class="busybox"><svg class="hg" viewBox="0 0 64 64" aria-hidden="true">
+<rect class="frame" x="12" y="6" width="40" height="5" rx="2"/><rect class="frame" x="12" y="53" width="40" height="5" rx="2"/>
+<path class="glass" d="M16 11H48V18C48 27 38 30 36 32C38 34 48 37 48 46V53H16V46C16 37 26 34 28 32C26 30 16 27 16 18Z"/>
+<path class="sand st" d="M19 14H45V18C45 24 37 27 32 29C27 27 19 24 19 18Z"/>
+<path class="sand sb" d="M19 50H45V46C45 41 37 38 32 36C27 38 19 41 19 46Z"/>
+<line class="stream" x1="32" y1="30" x2="32" y2="50"/></svg><p id="busyMsg">Memproses...</p></div></div>
+<script>
+// URL Web App Google Apps Script (hasil Deploy)
+const API_URL = 'https://script.google.com/macros/s/AKfycbxGbV--kwO0rmKjiQaIMdktIDgLWxbjt_qjQ0YZE5wHmWKNpOE3F0HcNDVXarTwz7ss/exec';
+const BG = 'bg.jpg'; // foto latar halaman awal: upload file bg.jpg ke repository GitHub (ganti file untuk mengganti foto)
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const hm = (s) => (s ? String(s).slice(11, 16) : '');
+const nowHM = () => new Date().toTimeString().slice(0, 5);
+const ymd = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const tomorrow = () => ymd(new Date(Date.now() + 864e5));
+const formUrl = () => location.origin + location.pathname + '?daftar=1';   // alamat yang dibuka lewat QR Code
+
+async function api(fn, ...args) {
+  const res = await fetch(API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ action: fn, args })
+  });
+  const json = await res.json();
+  if (!json.ok) throw new Error(json.error || 'Terjadi kesalahan saat menghubungi server.');
+  return json.data;
+}
+
+let PIN = '', DATA = { today: '', rows: [] }, FOTO = '', timer, cdTimer, qrTimer;
+let camStream = null, camDevices = [], camIndex = 0;
+
+const store = {
+  get: (k) => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } },
+  set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} }
+};
+
+const ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4.2"/><path d="M3.5 21c0-4.7 3.8-8 8.5-8s8.5 3.3 8.5 8z"/></svg>';
+let BUSY = false;
+async function withBusy(fn, msg) {   // satu proses pada satu waktu + animasi jam pasir
+  if (BUSY) return;
+  BUSY = true; $('busyMsg').textContent = msg || 'Memproses...'; $('busy').hidden = false;
+  try { return await fn(); } finally { BUSY = false; $('busy').hidden = true; }
+}
+function stopCameraStream() {
+  if (camStream) { camStream.getTracks().forEach((t) => t.stop()); camStream = null; }
+}
+function setCapturedPhoto(dataUrl) {
+  FOTO = dataUrl;
+  const pv = $('pv'); if (pv) pv.innerHTML = '<img id="prev" alt="Foto tamu" src="' + FOTO + '">';
+  const err = $('err'); if (err) err.textContent = '';
+}
+function compressFileToDataUrl(file, cb, maxSide, q) {
+  const img = new Image();
+  const url = URL.createObjectURL(file);
+  img.onload = () => {
+    URL.revokeObjectURL(url);
+    const k = Math.min(1, (maxSide || 640) / Math.max(img.width, img.height));
+    const c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(img.width * k));
+    c.height = Math.max(1, Math.round(img.height * k));
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    cb(c.toDataURL('image/jpeg', q || 0.65));
+  };
+  img.onerror = () => { URL.revokeObjectURL(url); };
+  img.src = url;
+}
+async function startVideoStream(constraint) {
+  stopCameraStream();
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    throw new Error('Kamera langsung tidak didukung di browser ini. Gunakan tombol Pilih File.');
+  }
+  camStream = await navigator.mediaDevices.getUserMedia({ video: constraint, audio: false });
+  const vid = $('camVid');
+  if (vid) { vid.srcObject = camStream; await vid.play(); }
+  const devices = await navigator.mediaDevices.enumerateDevices();
+  camDevices = devices.filter((d) => d.kind === 'videoinput');
+  const activeTrack = camStream.getVideoTracks()[0];
+  const activeId = activeTrack && activeTrack.getSettings ? activeTrack.getSettings().deviceId : '';
+  const foundIdx = camDevices.findIndex((d) => d.deviceId === activeId);
+  if (foundIdx >= 0) camIndex = foundIdx;
+}
+async function openCameraModal() {
+  stopCameraStream();
+  modal(`<h2>Ambil Foto Wajah</h2>
+    <div class="cam-box">
+      <video id="camVid" autoplay playsinline muted></video>
+      <div class="err" id="camErr"></div>
+      <div class="cam-actions">
+        <button type="button" id="snapBtn">Ambil Foto</button>
+        <button type="button" class="ghost" id="switchCamBtn">Ganti Kamera</button>
+        <button type="button" class="ghost" id="pickFileBtn">Pilih File</button>
+      </div>
+    </div>
+    <div class="row"><button type="button" class="ghost" id="closeCamBtn">Tutup</button></div>`);
+  const closeCam = () => { stopCameraStream(); closeModal(); };
+  $('closeCamBtn').onclick = closeCam;
+  $('pickFileBtn').onclick = () => { stopCameraStream(); closeModal(); const f = $('foto'); if (f) { f.value = ''; f.click(); } };
+  $('snapBtn').onclick = () => {
+    const vid = $('camVid');
+    if (!vid || !vid.videoWidth || !vid.videoHeight) return;
+    const k = Math.min(1, 640 / Math.max(vid.videoWidth, vid.videoHeight));
+    const c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(vid.videoWidth * k));
+    c.height = Math.max(1, Math.round(vid.videoHeight * k));
+    c.getContext('2d').drawImage(vid, 0, 0, c.width, c.height);
+    setCapturedPhoto(c.toDataURL('image/jpeg', 0.65));
+    closeCam();
+  };
+  $('switchCamBtn').onclick = async () => {
+    $('camErr').textContent = '';
+    try {
+      if (camDevices.length > 1) {
+        camIndex = (camIndex + 1) % camDevices.length;
+        await startVideoStream({ deviceId: { exact: camDevices[camIndex].deviceId } });
+      } else {
+        const cur = camStream && camStream.getVideoTracks()[0] && camStream.getVideoTracks()[0].getSettings
+          ? camStream.getVideoTracks()[0].getSettings().facingMode : 'user';
+        await startVideoStream({ facingMode: { ideal: cur === 'user' ? 'environment' : 'user' } });
+      }
+    } catch (e) { $('camErr').textContent = 'Gagal mengganti kamera: ' + (e.message || e); }
+  };
+  try { await startVideoStream({ facingMode: { ideal: 'user' } }); }
+  catch (e) { $('camErr').textContent = 'Kamera tidak dapat dibuka otomatis (' + (e.message || e) + '). Anda bisa menekan Ganti Kamera atau Pilih File.'; }
+}
+
+/* ---------- Form tamu (dipakai tamu, tamu via handphone/QR, dan satpam) ---------- */
+// sc = true: form untuk handphone tamu sendiri (lewat QR) -> ada pilihan tanggal kedatangan
+function formHTML(adm, sc) {
+  const tgl = sc ? `<div><label>Tanggal Kedatangan</label>
+  <div class="chks"><label class="chk"><input type="radio" name="tgl" value="today" checked> Hari ini</label><label class="chk"><input type="radio" name="tgl" value="sched"> Tanggal lain (terjadwal)</label></div>
+  <div id="tglWrap" hidden><label for="tglKunjungan">Tanggal rencana berkunjung</label><input type="date" id="tglKunjungan" min="${tomorrow()}"></div></div>` : '';
+  return `<form id="gf" novalidate>${tgl}<div class="grid">
+  <div><label>1. Nama</label><input id="nama" required autocomplete="off"></div>
+  <div><label>2. Instansi atau Alamat</label><input id="instansi" required></div>
+  <div><label>3. No Handphone</label><input id="hp" type="tel" inputmode="tel" required></div>
+  <div><label>4. Bertemu Dengan</label><input id="bertemu" required></div>
+  <div><label>5. Keperluan</label><input id="keperluan" required></div>
+  <div><label>6. Jumlah Orang</label><input id="jumlah" type="number" min="1" value="1" required></div>
+  <div><label>7. Jenis ID/KTP</label><select id="jenisId"><option>KTP</option><option>SIM</option><option>Paspor</option><option>Kartu Pegawai</option><option>Lainnya</option></select></div>
+  <div><label>8. Nomor ID/KTP</label><input id="nomorId" required></div>
+  <div><label>9. Nomor Kendaraan (jika membawa)</label><input id="kendaraan"></div>
+  </div>
+  <label>10. Foto wajah${adm ? ' (opsional)' : ''}</label>
+  <div class="photo">
+    <div class="pv" id="pv">${ICON}</div>
+    <div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button type="button" class="ghost" onclick="openCameraModal()">Buka Kamera</button>
+        <button type="button" class="ghost" onclick="$('foto').value='';$('foto').click()">Pilih File</button>
+      </div>
+      <input id="foto" type="file" accept="image/*" hidden>
+      <div style="color:var(--mute);font-size:.85rem;margin-top:6px">Mengutamakan kamera depan; gunakan tombol Ganti Kamera bila perlu.</div>
+    </div>
+  </div>
+  <div class="err" id="err" role="alert"></div>
+  <button class="big" id="sendBtn">${adm ? 'Simpan data tamu' : 'Kirim'}</button></form>`;
+}
+
+function bindForm(adm, done, sc) {
+  FOTO = '';
+  const REQ = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(36).slice(2);   // satu form = satu ID, mencegah data ganda
+  document.querySelectorAll('input[name=tgl]').forEach((r) => {
+    r.onchange = () => { $('tglWrap').hidden = document.querySelector('input[name=tgl]:checked').value !== 'sched'; };
+  });
+  $('foto').onchange = (e) => {
+    const f = e.target.files[0];
+    if (!f) return;
+    compressFileToDataUrl(f, (dataUrl) => setCapturedPhoto(dataUrl));
+  };
+  $('gf').onsubmit = async (e) => {
+    e.preventDefault();
+    const v = (id) => $(id).value.trim();
+    const jadwal = !!sc && document.querySelector('input[name=tgl]:checked').value === 'sched';
+    const d = {
+      nama: v('nama'), instansi: v('instansi'), hp: v('hp'), bertemu: v('bertemu'),
+      keperluan: v('keperluan'), jumlah: v('jumlah'), jenisId: v('jenisId'),
+      nomorId: v('nomorId'), kendaraan: v('kendaraan'), foto: FOTO,
+      tanggalMode: jadwal ? 'terjadwal' : 'hari-ini', tanggal: jadwal ? v('tglKunjungan') : ''
+    };
+    if (jadwal && !d.tanggal) { $('err').textContent = 'Pilih tanggal rencana berkunjung.'; $('tglKunjungan').focus(); return; }
+    const miss = ['nama','instansi','hp','bertemu','keperluan','jumlah','nomorId'].find((k) => !d[k]);
+    if (miss) { $('err').textContent = 'Mohon lengkapi semua kolom bertanda nomor 1 sampai 8.'; $(miss).focus(); return; }
+    if (!adm && !FOTO) { $('err').textContent = 'Foto wajah wajib diambil.'; return; }
+    await withBusy(async () => {
+      $('sendBtn').disabled = true; $('err').textContent = '';
+      try { done(await api('submitGuest', Object.assign({ reqId: REQ }, d), adm ? PIN : '')); }
+      catch (x) { $('err').textContent = x.message; $('sendBtn').disabled = false; }
+    }, 'Menyimpan data...');
+  };
+}
+
+const BLN = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+const tglID = (s) => (s ? +s.slice(8, 10) + ' ' + BLN[+s.slice(5, 7) - 1] + ' ' + s.slice(0, 4) : '');
+function modal(html, wide) { $('modal').innerHTML = `<div class="${wide ? 'wide' : ''}">${html}</div>`; $('modal').hidden = false; }
+function closeModal() { clearInterval(qrTimer); stopCameraStream(); $('modal').hidden = true; }
+
+/* ---------- Dashboard satpam ---------- */
+let FILTER = 'semua', PAGE = 1, PSIZE = 10;
+const FILTERS = { semua: 'Semua', tunggu: 'Menunggu diproses', masuk: 'Tamu hari ini', dalam: 'Tamu di dalam', keluar: 'Tamu keluar', jadwal: 'Terjadwal datang' };
+
+function renderLogin(msg) {
+  stopCameraStream();
+  resetNotif();
+  $('who').innerHTML = '';
+  $('app').innerHTML = `<div class="card" style="max-width:380px;margin:30px auto"><h2>Masuk Petugas</h2><label for="pin">PIN</label>
+  <input id="pin" type="password" inputmode="numeric" autocomplete="off" placeholder="Masukkan PIN petugas" style="pointer-events:auto;user-select:text;">
+  <div class="err" id="loginErr">${esc(msg || '')}</div><button class="big" id="lg">Masuk</button></div>`;
+  const pinInput = $('pin');
+  pinInput.disabled = false; pinInput.readOnly = false; pinInput.focus();
+  const go = async () => {
+    PIN = pinInput.value.trim();
+    if (!PIN) { $('loginErr').textContent = 'PIN wajib diisi.'; pinInput.focus(); return; }
+    unlockAudio();
+    await withBusy(async () => { try { await refresh(); renderDash(); } catch (e) { PIN = ''; renderLogin(e.message); } }, 'Memuat data...');
+  };
+  $('lg').onclick = go;
+  pinInput.onkeydown = (e) => { if (e.key === 'Enter') go(); };
+}
+
+async function refresh() { DATA = await api('listGuests', PIN); notify(); }
+
+function renderDash() {
+  $('who').innerHTML = `<button id="bell" class="ghost sm" onclick="toggleNP(event)">&#128276; Notifikasi <span id="bc" class="bc" hidden>0</span></button><button class="ghost sm" onclick="PIN='';renderLogin()">Keluar</button>
+  <div id="np" class="np" hidden><div class="nph"><b>Registrasi menunggu</b><button class="ghost sm" id="snd" onclick="toggleSound()"></button></div><div id="npList"></div></div>`;
+  const cards = [['masuk', 's1', 'Tamu hari ini (orang masuk)'], ['dalam', 's2', 'Jumlah tamu di dalam'], ['keluar', 's3', 'Jumlah tamu keluar'], ['jadwal', 's4', 'Tamu terjadwal datang']];
+  $('app').innerHTML = `<div class="stats">${cards.map(([k, i, t]) => `<button type="button" class="stat" data-f="${k}" onclick="setFilter('${k}')"><b id="${i}">0</b><span>${t}</span>${k === 'masuk' ? '<small id="sw"></small>' : ''}<em>Lihat detail &rsaquo;</em></button>`).join('')}</div>
+  <div class="card" style="margin-top:16px"><div class="bar"><input id="q" placeholder="Cari nama, instansi, bertemu, nomor kartu, kendaraan"><button onclick="openInput()">+ Input tamu</button><button class="ghost" onclick="reload()">Muat ulang</button></div>
+  <div class="chips" id="chips"></div>
+  <div class="tw"><table><thead><tr><th>Daftar</th><th>Tamu</th><th>Bertemu</th><th>Kartu</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="rows"></tbody></table></div>
+  <div id="none" style="color:var(--mute);padding:12px 0" hidden>Tidak ada data tamu.</div><div class="pager" id="pager"></div></div>`;
+  $('q').oninput = () => { PAGE = 1; draw(); };
+  draw(); updateBell(); clearInterval(timer); timer = setInterval(reload, 25000);
+}
+function setFilter(k) { FILTER = FILTER === k && k !== 'semua' ? 'semua' : k; PAGE = 1; draw(); }
+function goPage(n) { PAGE = Math.max(1, n); draw(); }
+function setPSize(v) { PSIZE = +v || 10; PAGE = 1; draw(); }
+async function reload() { try { await refresh(); draw(); } catch (e) {} }
+
+function rowHTML(r, t, isFut) {
+  const id = esc(r.ID);
+  const tag = isFut ? 'Terjadwal' : (r.Status || '').split(' ')[0];
+  const sub = isFut ? 'Datang ' + esc(tglID(r.TanggalKunjungan)) : (r.WaktuMasuk ? 'Masuk ' + hm(r.WaktuMasuk) : '');
+  let act = '';
+  if (r.Status === 'Menunggu') act += `<button class="sm" onclick="openApprove('${id}')">Proses masuk</button>`;
+  if (r.Status === 'Di Dalam') act += `<button class="sm" onclick="openOut('${id}')">Tamu keluar</button><button class="sm ghost" onclick="printGuest('${id}')">Cetak form tamu</button>`;
+  if (r.Status === 'Keluar') act += `<button class="sm" onclick="openFormPhoto('${id}')">${r.hasForm ? 'Foto ulang form' : 'Foto form tamu'}</button>` + (r.hasForm ? `<button class="sm ghost" onclick="viewFormPhoto('${id}')">Lihat foto form</button>` : '');
+  if (r.hasFoto) act += `<button class="sm ghost" onclick="showPhoto('${id}')">Foto wajah</button>`;
+  return `<tr><td>${esc((r.WaktuDaftar || '').slice(0, 10) === t ? '' : (r.WaktuDaftar || '').slice(5, 10) + ' ')}${hm(r.WaktuDaftar)}</td>
+  <td><b>${esc(r.Nama)}</b> (${esc(r.JumlahOrang)})<div class="sub">${esc(r.Instansi)}${r.NomorKendaraan ? ' &middot; ' + esc(r.NomorKendaraan) : ''}</div></td>
+  <td>${esc(r.BertemuDengan)}<div class="sub">${esc(r.Keperluan)}</div></td>
+  <td>${r.NoKartu ? esc(r.WarnaKartu) + ' ' + esc(r.NoKartu) : ''}</td>
+  <td><span class="tag ${tag}">${isFut ? 'Terjadwal' : esc(r.Status)}</span><div class="sub">${sub}${r.WaktuKeluar ? ' &middot; Keluar ' + hm(r.WaktuKeluar) : ''}</div></td>
+  <td>${act}</td></tr>`;
+}
+
+function draw() {
+  if (!$('rows')) return;
+  const t = DATA.today, R = DATA.rows, q = ($('q').value || '').toLowerCase();
+  R.forEach((r) => { r.TanggalKunjungan = (r.TanggalKunjungan || '').slice(0, 10); });
+  const fut = (r) => r.Status === 'Menunggu' && r.TanggalKunjungan > t;   // terjadwal, belum waktunya
+  const org = (r) => parseInt(r.JumlahOrang, 10) || 1;
+  const sum = (a) => a.reduce((x, r) => x + org(r), 0);
+  const G = {
+    semua: R,
+    tunggu: R.filter((r) => r.Status === 'Menunggu' && !fut(r)),
+    masuk: R.filter((r) => (r.WaktuMasuk || '').startsWith(t)),
+    dalam: R.filter((r) => r.Status === 'Di Dalam'),
+    keluar: R.filter((r) => r.Status === 'Keluar' && (r.WaktuKeluar || '').startsWith(t)),
+    jadwal: R.filter(fut)
+  };
+  $('s1').textContent = sum(G.masuk); $('s2').textContent = sum(G.dalam); $('s3').textContent = sum(G.keluar); $('s4').textContent = sum(G.jadwal);
+  const wt = sum(G.tunggu);
+  $('sw').textContent = wt ? wt + ' orang menunggu diproses' : '';
+  document.querySelectorAll('.stat').forEach((e) => e.classList.toggle('on', e.dataset.f === FILTER));
+  $('chips').innerHTML = Object.keys(FILTERS).map((k) => `<button class="sm${k === FILTER ? '' : ' ghost'}" onclick="setFilter('${k}')">${FILTERS[k]}</button>`).join('');
+  const L = G[FILTER].filter((r) => !q || [r.Nama, r.Instansi, r.BertemuDengan, r.NoKartu, r.NomorKendaraan, r.WarnaKartu].join(' ').toLowerCase().includes(q));
+  const total = L.length, pages = Math.max(1, Math.ceil(total / PSIZE));
+  if (PAGE > pages) PAGE = pages;
+  const from = (PAGE - 1) * PSIZE;
+  $('none').hidden = total > 0;
+  $('rows').innerHTML = L.slice(from, from + PSIZE).map((r) => rowHTML(r, t, fut(r))).join('');
+  $('pager').innerHTML = total ? `<span>${from + 1}&ndash;${Math.min(total, from + PSIZE)} dari ${total} data</span><div>
+    <button class="sm ghost" ${PAGE <= 1 ? 'disabled' : ''} onclick="goPage(${PAGE - 1})">&lsaquo; Sebelumnya</button><span>Hal ${PAGE} / ${pages}</span>
+    <button class="sm ghost" ${PAGE >= pages ? 'disabled' : ''} onclick="goPage(${PAGE + 1})">Berikutnya &rsaquo;</button>
+    <select id="psz" onchange="setPSize(this.value)">${[10, 25, 50].map((n) => `<option value="${n}"${n === PSIZE ? ' selected' : ''}>${n} / halaman</option>`).join('')}</select></div>` : '';
+}
+
+const guest = (id) => DATA.rows.find((r) => r.ID === id);
+
+function openInput() {
+  modal(`<h2>Input tamu</h2>${formHTML(true)}<div class="row"><button class="ghost" onclick="closeModal()">Batal</button></div>`);
+  bindForm(true, async () => { closeModal(); await reload(); });
+}
+
+function openApprove(id) {
+  const g = guest(id);
+  modal(`<h2>Proses masuk: ${esc(g.Nama)}</h2>
+  <div class="split">
+    <div><div class="pbox" id="pbox" data-id="${esc(id)}">${g.hasFoto ? 'Memuat foto&hellip;' : ICON}</div>
+      <div class="pinfo"><b>${esc(g.Nama)}</b> (${esc(g.JumlahOrang)} orang)<small>${esc(g.Instansi)}</small><small>Bertemu: ${esc(g.BertemuDengan)} &middot; ${esc(g.Keperluan)}</small></div></div>
+    <div>
+      <label>Warna kartu visitor</label><input id="wk" list="wl" autocomplete="off"><datalist id="wl"><option>Hijau<option>Biru<option>Kuning<option>Merah</datalist>
+      <label>Nomor kartu visitor</label><input id="nk" autocomplete="off">
+      <label>Nama petugas satpam</label><input id="pt" value="${esc(store.get('petugas'))}">
+      <div class="err" id="err"></div>
+      <div class="row"><button class="ghost" onclick="closeModal()">Batal</button><button id="ok">Submit</button></div>
+    </div>
+  </div>`, true);
+  if (g.hasFoto) {
+    api('getPhoto', PIN, id).then((p) => {
+      const b = $('pbox'); if (b && b.dataset.id === id) b.innerHTML = p ? `<img src="${esc(p)}" alt="Foto tamu">` : ICON;
+    }).catch(() => { const b = $('pbox'); if (b && b.dataset.id === id) b.textContent = 'Foto gagal dimuat'; });
+  }
+  $('ok').onclick = () => withBusy(async () => {
+    $('ok').disabled = true;
+    try {
+      store.set('petugas', $('pt').value.trim());
+      await api('approveGuest', PIN, id, { warna: $('wk').value, noKartu: $('nk').value, petugas: $('pt').value });
+      await refresh(); draw();
+      modal(`<h2>Data tersimpan</h2><p>${esc(g.Nama)} tercatat masuk.</p><div class="row"><button class="ghost" onclick="closeModal()">Close</button><button onclick="closeModal();printGuest('${esc(id)}')">Cetak form tamu</button></div>`);
+    } catch (e) { $('err').textContent = e.message; $('ok').disabled = false; }
+  }, 'Menyimpan data...');
+}
+
+function openOut(id) {
+  const g = guest(id);
+  modal(`<h2>Tamu keluar: ${esc(g.Nama)}</h2><label>Jam keluar</label><input id="jm" type="time" value="${nowHM()}">
+  <label>Nama petugas satpam yang jaga</label><input id="pt" value="${esc(store.get('petugas'))}"><div class="err" id="err"></div>
+  <div class="row"><button class="ghost" onclick="closeModal()">Batal</button><button id="ok">Simpan keluar</button></div>`);
+  $('ok').onclick = () => withBusy(async () => {
+    $('ok').disabled = true;
+    try { store.set('petugas', $('pt').value.trim()); await api('checkoutGuest', PIN, id, { jam: $('jm').value, petugas: $('pt').value }); await refresh(); draw(); closeModal(); }
+    catch (e) { $('err').textContent = e.message; $('ok').disabled = false; }
+  }, 'Menyimpan data...');
+}
+
+async function showPhoto(id) {
+  modal('<p>Memuat foto&hellip;</p>');
+  try { const p = await api('getPhoto', PIN, id); modal(`<h2>${esc(guest(id).Nama)}</h2><img class="big" src="${esc(p)}" alt="Foto tamu"><div class="row"><button class="ghost" onclick="closeModal()">Tutup</button></div>`); }
+  catch (e) { modal(`<p class="err">${esc(e.message)}</p><div class="row"><button onclick="closeModal()">Tutup</button></div>`); }
+}
+
+/* ---------- Foto form tamu yang sudah ditandatangani (setelah tamu keluar) ---------- */
+async function switchCamera() {
+  $('camErr').textContent = '';
+  try {
+    if (camDevices.length > 1) {
+      camIndex = (camIndex + 1) % camDevices.length;
+      await startVideoStream({ deviceId: { exact: camDevices[camIndex].deviceId } });
+    } else {
+      const st = camStream && camStream.getVideoTracks()[0] && camStream.getVideoTracks()[0].getSettings ? camStream.getVideoTracks()[0].getSettings() : {};
+      await startVideoStream({ facingMode: { ideal: st.facingMode === 'user' ? 'environment' : 'user' } });
+    }
+  } catch (e) { $('camErr').textContent = 'Gagal mengganti kamera: ' + (e.message || e); }
+}
+function openFormPhoto(id) {
+  const g = guest(id); let shot = '';
+  modal(`<h2>Foto form tamu: ${esc(g.Nama)}</h2>
+  <p class="cd" style="margin:0 0 8px;font-size:.9rem">Foto form yang sudah ditandatangani. Pastikan seluruh halaman terlihat jelas.</p>
+  <div class="cam-box"><video id="camVid" autoplay playsinline muted></video><img id="fpv" class="fpv" alt="Hasil foto form" hidden>
+    <div class="err" id="camErr"></div>
+    <div class="cam-actions" id="fAct1"><button type="button" id="fSnap">Ambil Foto</button><button type="button" class="ghost" id="fSwitch">Ganti Kamera</button><button type="button" class="ghost" id="fFile">Pilih File</button></div>
+    <div class="cam-actions" id="fAct2" hidden><button type="button" class="ghost" id="fRetake">Ulangi</button><button type="button" id="fSave">Simpan</button></div></div>
+  <input type="file" id="fFileIn" accept="image/*" hidden>
+  <div class="row"><button type="button" class="ghost" id="fClose">Tutup</button></div>`, true);
+  const showShot = (url) => { shot = url; stopCameraStream(); $('camVid').hidden = true; $('fpv').src = url; $('fpv').hidden = false; $('fAct1').hidden = true; $('fAct2').hidden = false; };
+  const startCam = async () => {
+    $('fpv').hidden = true; $('camVid').hidden = false; $('fAct1').hidden = false; $('fAct2').hidden = true; $('camErr').textContent = '';
+    try { await startVideoStream({ facingMode: { ideal: 'environment' } }); }
+    catch (e) { $('camErr').textContent = 'Kamera tidak dapat dibuka (' + (e.message || e) + '). Gunakan Pilih File.'; }
+  };
+  $('fClose').onclick = closeModal;
+  $('fSwitch').onclick = switchCamera;
+  $('fRetake').onclick = startCam;
+  $('fFile').onclick = () => $('fFileIn').click();
+  $('fFileIn').onchange = (e) => { const f = e.target.files[0]; if (f) compressFileToDataUrl(f, showShot, 1600, 0.78); };
+  $('fSnap').onclick = () => {
+    const v = $('camVid'); if (!v.videoWidth) return;
+    const k = Math.min(1, 1600 / Math.max(v.videoWidth, v.videoHeight)), c = document.createElement('canvas');
+    c.width = Math.round(v.videoWidth * k); c.height = Math.round(v.videoHeight * k);
+    c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+    showShot(c.toDataURL('image/jpeg', 0.78));
+  };
+  $('fSave').onclick = () => withBusy(async () => {
+    try { await api('saveSignedForm', PIN, id, shot); await refresh(); draw(); closeModal(); }
+    catch (e) { $('camErr').textContent = e.message; }
+  }, 'Menyimpan foto form...');
+  startCam();
+}
+async function viewFormPhoto(id) {
+  modal('<p>Memuat foto form&hellip;</p>');
+  try {
+    const p = await api('getSignedForm', PIN, id);
+    modal(`<h2>Form tamu: ${esc(guest(id).Nama)}</h2>${p ? `<img class="big" src="${esc(p)}" alt="Foto form tamu">` : '<p>Belum ada foto form.</p>'}<div class="row"><button class="ghost" onclick="closeModal()">Tutup</button></div>`, true);
+  } catch (e) { modal(`<p class="err">${esc(e.message)}</p><div class="row"><button onclick="closeModal()">Tutup</button></div>`); }
+}
+
+/* ---------- Notifikasi registrasi baru ---------- */
+const TITLE = document.title;
+const kind = (r) => ((r.TanggalKunjungan || '').slice(0, 10) ? 'Kunjungan terjadwal (' + tglID(r.TanggalKunjungan.slice(0, 10)) + ')' : 'Kunjungan hari ini');
+let SEEN = null, AC = null, SOUND = store.get('suara') !== 'off';
+const pendingList = () => DATA.rows.filter((r) => r.Status === 'Menunggu' && (r.TanggalKunjungan || '').slice(0, 10) <= DATA.today);
+function unlockAudio() { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) {} }
+function beep() {
+  if (!SOUND || !AC) return;
+  try {
+    [880, 1175].forEach((f, i) => {
+      const o = AC.createOscillator(), g = AC.createGain(), t0 = AC.currentTime + i * 0.18;
+      o.type = 'sine'; o.frequency.value = f; o.connect(g); g.connect(AC.destination);
+      g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.25, t0 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.16);
+      o.start(t0); o.stop(t0 + 0.18);
+    });
+  } catch (e) {}
+}
+function toast(r) {
+  const box = $('toasts'); if (!box) return;
+  const el = document.createElement('button');
+  el.className = 'toast';
+  el.innerHTML = `<b>Registrasi baru</b><span>${esc(r.Nama)} (${esc(r.JumlahOrang)} orang) &middot; bertemu ${esc(r.BertemuDengan)}</span><small style="color:var(--mute)">${kind(r)}</small><small>Ketuk untuk memproses</small>`;
+  el.onclick = () => { el.remove(); openApprove(r.ID); };
+  box.appendChild(el);
+  while (box.children.length > 4) box.firstChild.remove();
+  setTimeout(() => el.remove(), 30000);
+}
+function notify() {
+  if (SEEN === null) SEEN = new Set(DATA.rows.map((r) => r.ID));   // data yang sudah ada saat login tidak dibunyikan
+  const baru = pendingList().filter((r) => !SEEN.has(r.ID) && r.Sumber !== 'Satpam');
+  DATA.rows.forEach((r) => SEEN.add(r.ID));
+  baru.forEach(toast);
+  if (baru.length) beep();
+  updateBell();
+}
+function updateBell() {
+  const bc = $('bc'); if (!bc) return;
+  const P = pendingList();
+  bc.textContent = P.length; bc.hidden = !P.length;
+  $('bell').classList.toggle('on', P.length > 0);
+  $('snd').textContent = SOUND ? 'Suara: aktif' : 'Suara: mati';
+  $('npList').innerHTML = P.length ? P.map((r) => `<button class="ni" onclick="openFromNotif('${esc(r.ID)}')"><b>${esc(r.Nama)}</b> (${esc(r.JumlahOrang)} orang)<small>${esc(r.BertemuDengan)} &middot; ${esc(r.Keperluan)} &middot; ${hm(r.WaktuDaftar)} &middot; ${kind(r)}</small><i>Proses &rsaquo;</i></button>`).join('')
+    : '<p class="cd" style="padding:14px;margin:0">Tidak ada registrasi yang menunggu.</p>';
+  document.title = (P.length ? '(' + P.length + ') ' : '') + TITLE;
+}
+function toggleNP(e) { e.stopPropagation(); const n = $('np'); n.hidden = !n.hidden; }
+function toggleSound() { SOUND = !SOUND; store.set('suara', SOUND ? 'on' : 'off'); unlockAudio(); updateBell(); if (SOUND) beep(); }
+function openFromNotif(id) { $('np').hidden = true; openApprove(id); }
+function resetNotif() { SEEN = null; clearInterval(timer); const b = $('toasts'); if (b) b.innerHTML = ''; document.title = TITLE; }
+document.addEventListener('click', (e) => { const n = $('np'); if (n && !n.hidden && !n.contains(e.target)) n.hidden = true; unlockAudio(); });
+
+/* ---------- Cetak Form Izin Bertamu (2 halaman dalam 1 lembar landscape) ---------- */
+const P2 = `<div class="s2">
+<h4>I. DASAR HUKUM</h4><p>UU NO. 01 / 1970 TENTANG KESELAMATAN &amp; KESEHATAN KERJA.<br>PERPOL 07 TAHUN 2019 TENTANG PERUBAHAN KEDUA ATAS PERATURAN KEPALA KEPOLISIAN NEGARA REPUBLIK INDONESIA NO 13 TAHUN 2017 TENTANG PEMBERIAN BANTUAN PENGAMANAN PADA OBJEK VITAL NASIONAL DAN OBJEK TERTENTU</p>
+<h4>II. TUJUAN</h4><p>UNTUK MEMBERIKAN SUATU PETUNJUK KESELAMATAN KEPADA TAMU ATAU REKANAN YANG MEMASUKI AREA PT PLN (Persero) UPDL SEMARANG</p>
+<h4>III. RUANG LINGKUP</h4><p>SEMUA TAMU, REKANAN ATAU PERSONIL LAINNYA YANG BERADA DI DALAM AREA UPDL SEMARANG YANG BUKAN MERUPAKAN PEGAWAI PT PLN (Persero), NAMUN MEMPUNYAI IZIN BERADA DI AREA UPDL SEMARANG.</p>
+<h4>IV. KETENTUAN UMUM</h4><ol><li>TAMU ATAU REKANAN TIDAK DIIZINKAN UNTUK MEMASUKI AREA UPDL SEMARANG TANPA PERSETUJUAN / IZIN DARI SATPAM DAN FUNGSI K3L DAN KAM.</li><li>KARTU VISITOR DAN TANDA PENGENAL HARUS DIKENAKAN PADA TEMPAT YANG MUDAH UNTUK DILIHAT.</li></ol>
+<h4>V. LARANGAN</h4><ol><li>DILARANG MEMBAWA SENJATA API / TAJAM, OBAT-OBATAN TERLARANG &amp; MINUMAN BERALKOHOL.</li><li>DILARANG MENGHASUT, BERKELAHI, ATAU BERKELAKAR.</li><li>DILARANG MEROKOK DISEMBARANG TEMPAT.</li><li>DILARANG MEMOTRET KECUALI MENDAPAT IZIN.</li><li>DILARANG PARKIR DI DEKAT FASILITAS PEMADAM KEBAKARAN.</li><li>DILARANG BEKERJA TANPA IZIN ( WORK SAFETY PERMIT )</li></ol>
+<h4>VI. KESELAMATAN</h4><ol><li>TAATILAH SEMUA TANDA-TANDA KESELAMATAN, JIKA RAGU DAPAT DITANYAKAN PADA FUNGSI K3L DAN KAM.</li></ol>
+<h4>VII. KENDARAAN</h4><ol><li>WAJIB MENGGUNAKAN SAFETY BELT.</li><li>WAJIB MEMBUKA KACA MOBIL KETIKA MEMASUKI AREA PT PLN (Persero) UPDL SEMARANG</li><li>PARKIR SESUAI TEMPATNYA.</li></ol>
+<h4>VIII. KEADAAN DARURAT</h4><ol><li>JIKA MENDENGAR ALARM / DALAM KEADAAN DARURAT IKUTI PETUNJUK DARI TIM TANGGAP DARURAT</li><li>HENTIKAN SEMUA AKTIFITAS DAN MATIKAN SEMUA PERALATAN YANG DAPAT MENIMBULKAN API.</li><li>BAGI PENGENDARA KENDARAAN BERMOTOR, WAJIB BERHENTI DAN MENEPI DI JALAN UNTUK MEMBERIKAN JALAN KEPADA MOBIL PEMADAM KEBAKARAN.</li><li>SEGERA MENUJU KE &ldquo;ASSEMBLY POINT&rdquo; TERDEKAT</li></ol>
+<h4>IX. KEBERSIHAN</h4><p>MERUPAKAN TANGGUNG JAWAB SETIAP ORANG YANG MEMASUKI AREA PUSDIKLAT DAN WAJIB MEMBUANG SAMPAH PADA TEMPAT YANG DISEDIAKAN</p>
+<h4>X. PELAPORAN KEJADIAN</h4><p>SETIAP ORANG BERTANGGUNGJAWAB UNTUK MELAPORKAN SETIAP INSIDEN, BAIK TERKAIT KECELAKAAN ATAUPUN KEADAAN TIDAK AMAN LAINNYA KE PETUGAS SATPAM DAN K3L &amp; KEAMANAN.</p>`;
+
+function printGuest(id) {
+  const g = guest(id), w = (g.WarnaKartu || '').toLowerCase(), jid = g.JenisID;
+  const zones = [['merah', '#e0201b'], ['biru', '#1a4fd0'], ['kuning', '#f4e11a'], ['hijau', '#1fa84a']];
+  const head = (n) => `<table class="hd"><tr><td class="lg"><b>PLN</b></td><td class="tt">PT PLN (Persero) UPDL SEMARANG<br>FORM IZIN BERTAMU</td><td class="mt">No. Dokumen :<br>Tgl Terbit :<br>Revisi :<br>Halaman : ${n}/2</td></tr></table>`;
+  const fr = (k, v) => `<div class="fr"><span>${k}</span><span>: ${esc(v)}</span></div>`;
+  const cb = (on) => `<span class="cb">${on ? '&#10003;' : ''}</span>`;
+  const idTxt = (jid === 'KTP' || jid === 'SIM') ? 'No. ' + g.NomorID : jid + ' ' + g.NomorID;
+  const sig = (a, b) => `<div>${a}<br><br><br><br>( ${esc(b)} )<br><small></small></div>`;
+  const tg = tglID((g.WaktuMasuk || g.TanggalKunjungan || g.WaktuDaftar || '').slice(0, 10));
+  const left = `<div class="pg">${head(1)}
+  <table class="dz"><tr><td rowspan="2">DAERAH<br>PENGAMANAN</td><td>A</td><td>B</td><td>C</td><td>D</td></tr><tr>${zones.map((z) => `<td style="background:${z[1]}">&nbsp;</td>`).join('')}</tr>
+  <tr><td>CHECKLIST</td>${zones.map((z) => `<td>${w === z[0] ? '&#10003;' : ''}</td>`).join('')}</tr></table>
+  ${fr('Tanggal', tg)}${fr('Nama', g.Nama)}${fr('Perusahaan', g.Instansi)}${fr('Alamat', '')}${fr('Menjumpai', g.BertemuDengan)}${fr('Keperluan', g.Keperluan)}${fr('Jumlah Rombongan', g.JumlahOrang)}<div class="fr"><span>Jam Masuk/Keluar</span><span>: Masuk : ${esc(hm(g.WaktuMasuk))} &nbsp;&nbsp;&nbsp;&nbsp; Keluar : ${esc(hm(g.WaktuKeluar))}</span></div>
+  <div class="fr"><span>Tanda Pengenal</span><span>: ${cb(jid === 'KTP')}KTP ${cb(jid === 'SIM')}SIM &nbsp; Lainya : ${(jid !== 'KTP' && jid !== 'SIM') ? esc(jid) : ''} &nbsp; ${esc(idTxt)}</span></div>
+  ${fr('No. Kendaraan', g.NomorKendaraan)}
+  <p style="margin:6px 0 3px">Semua pengunjung adalah tamu bagi perusahaan, namun demikian harus mentaati dan menjunjung tinggi norma-norma yang berlaku</p>
+  <ol><li>Mengutamakan keselamatan.</li><li>Tidak melakukan tindakan yang merugikan perusahaan, seperti kolusi, korupsi, pungli dan lain sebagainya.</li><li>Hanya diperkenankan untuk bertemu sesuai dengan keperluan.</li><li>Tunduk pada peraturan yang berlaku didalam wilayah perusahaan.</li><li>Mengembalikan formulir ini kepada petugas satpam.</li></ol>
+  <div class="sg">${sig('Pengunjung/Tamu', g.Nama)}${sig('Yang dikunjungi', g.BertemuDengan)}${sig('Satpam', g.PetugasMasuk)}</div></div>`;
+  const right = `<div class="pg">${head(2)}${P2}</div>
+  <div class="st">SEMARANG, ${tg}<br>DENGAN INI SAYA MENYATAKAN:
+  <ol><li>TELAH MEMBACA, MENGERTI DAN MEMAHAMI ISI DARI &ldquo;PEDOMAN KESELAMATAN UNTUK TAMU&rdquo;.</li><li>SAYA SANGGUP DAN BERSEDIA UNTUK MEMATUHI SEMUA PERATURAN DALAM PT PLN (PERSERO) PUSDIKLAT</li><li>JIKA SAYA MELANGGAR, SAYA BERSEDIA DIBERIKAN SANKSI PERATURAN DAN KETENTUAN YANG BERLAKU.</li></ol>
+  <div class="ttd">YANG MEMBUAT PERNYATAAN,<br><br><br>( ${esc(g.Nama)} )</div></div></div>`;
+  $('printArea').innerHTML = `<div class="pf">${left}${right}</div>`;
+  window.print();
+}
+
+/* ---------- Mulai ---------- */
+renderLogin();
+</script>
+</body>
+</html>
