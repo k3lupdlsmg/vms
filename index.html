@@ -378,21 +378,25 @@ function renderQR() {   // popup QR, menutup otomatis setelah 20 detik
 
 // sc = true: tamu mengisi lewat handphone sendiri (dibuka dari QR Code)
 function renderForm(sc) {
-  stopCameraStream();
+  stopCameraStream(); clearInterval(cdTimer);
   document.body.classList.remove('landing');
   $('app').innerHTML = `<div class="card"><h2>${sc ? 'Isi Buku Tamu' : 'Isi data kunjungan'}</h2>${formHTML(false, sc)}${sc ? '' : '<button type="button" class="ghost" style="width:100%;margin-top:10px" onclick="renderTamu()">Kembali</button>'}</div>`;
-  bindForm(false, (r) => {
-    if (sc) {
-      $('app').innerHTML = `<div class="card welcome"><h2>Terima Kasih</h2><div class="nm">${esc(r.nama)}</div>
-      <p>${r.tanggal ? 'Silakan datang pada tanggal <b>' + esc(tglID(r.tanggal)) + '</b> dan menuju petugas keamanan untuk mendapatkan kartu visitor.' : 'Selamat Datang Di UPDL Semarang.<br>Silakan menuju petugas keamanan untuk mendapatkan kartu visitor.'}</p>
-      <button class="ghost" onclick="renderForm(true)">Isi untuk tamu lain</button></div>`;
-      return;
-    }
-    let n = 8;
-    const show = () => { $('app').innerHTML = `<div class="card welcome"><h2>Selamat Datang Di UPDL Semarang</h2><div class="nm">${esc(r.nama)}</div><p>Silakan menuju petugas keamanan untuk mendapatkan kartu visitor.</p><p class="cd">Kembali ke halaman awal dalam <b>${n}</b> detik</p></div>`; };
-    show();
-    cdTimer = setInterval(() => { n--; if (n <= 0) renderTamu(); else show(); }, 1000);
-  }, sc);
+  bindForm(false, (r) => thanks(r, sc), sc);
+}
+
+// Layar terima kasih: kembali otomatis ke halaman awal + tombol Isi Ulang / Kembali ke Halaman Awal
+function thanks(r, sc) {
+  let n = sc ? 10 : 8;
+  const pesan = sc
+    ? (r.tanggal ? 'Silakan datang pada tanggal <b>' + esc(tglID(r.tanggal)) + '</b> dan menuju petugas keamanan untuk mendapatkan kartu visitor.' : 'Selamat Datang Di UPDL Semarang.<br>Silakan menuju petugas keamanan untuk mendapatkan kartu visitor.')
+    : 'Silakan menuju petugas keamanan untuk mendapatkan kartu visitor.';
+  $('app').innerHTML = `<div class="card welcome"><h2>${sc ? 'Terima Kasih' : 'Selamat Datang Di UPDL Semarang'}</h2><div class="nm">${esc(r.nama)}</div><p>${pesan}</p>
+  <p class="cd">Kembali ke halaman awal dalam <b id="cdn">${n}</b> detik</p>
+  <div class="cta-row"><button type="button" id="again">Isi Ulang</button><button type="button" class="ghost" id="home">Kembali ke Halaman Awal</button></div></div>`;
+  const home = () => { clearInterval(cdTimer); if (sc) history.replaceState(null, '', location.pathname); renderTamu(); };
+  $('again').onclick = () => { clearInterval(cdTimer); renderForm(sc); };
+  $('home').onclick = home;
+  cdTimer = setInterval(() => { n--; const e = $('cdn'); if (!e) { clearInterval(cdTimer); return; } e.textContent = n; if (n <= 0) home(); }, 1000);
 }
 
 /* ---------- Mulai ---------- */
