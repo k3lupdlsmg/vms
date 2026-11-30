@@ -1,1 +1,74 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Konfirmasi Kunjungan Tamu — PLN UPDL Semarang</title>
+<style>
+:root{--bg:#eef3f7;--card:#fff;--ink:#13293d;--mute:#5b6b7a;--line:#d5dee6;--blue:#0b5c8e;--yel:#f4c400;--bad:#b3261e;--ok:#17734a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,sans-serif}
+.top{background:var(--blue);color:#fff;padding:14px 20px;border-bottom:5px solid var(--yel)}
+.top h1{margin:0;font-size:1.3rem}.top p{margin:0;opacity:.9}
+main{max-width:560px;margin:0 auto;padding:18px 14px 40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:16px}
+h2{margin:0 0 12px;font-size:1.15rem}
+dl{margin:0;display:grid;grid-template-columns:110px 1fr;gap:8px 12px}dt{color:var(--mute)}dd{margin:0;font-weight:600;word-break:break-word}
+button{font:inherit;cursor:pointer;border:1px solid var(--blue);background:var(--blue);color:#fff;border-radius:8px;padding:14px;width:100%;font-size:1.05rem;margin-top:18px}
+button:disabled{opacity:.6;cursor:wait}
+.ok{border-color:var(--ok);background:#f0faf4}.ok h2{color:var(--ok)}
+.err{color:var(--bad)}.cd{color:var(--mute);font-size:.9rem}
+.stamp{display:inline-block;margin-top:12px;border:2px solid #1a4fd0;color:#1a4fd0;border-radius:8px;padding:6px 12px;font-weight:700;transform:rotate(-3deg);line-height:1.3}
+</style>
+</head>
+<body>
+<div class="top"><h1>Visitor Management System</h1><p>PLN UPDL Semarang</p></div>
+<main id="app"><div class="card">Memuat data kunjungan&hellip;</div></main>
+<script>
+// URL Web App Google Apps Script (sama dengan index.html dan dashboard.html)
+const API_URL = 'https://script.google.com/macros/s/AKfycbxGbV--kwO0rmKjiQaIMdktIDgLWxbjt_qjQ0YZE5wHmWKNpOE3F0HcNDVXarTwz7ss/exec';
 
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const BLN = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+const tglID = (s) => (s ? +s.slice(8, 10) + ' ' + BLN[+s.slice(5, 7) - 1] + ' ' + s.slice(0, 4) : '');
+const TOKEN = new URLSearchParams(location.search).get('t') || '';
+let BUSY = false;
+
+async function api(fn, ...args) {
+  const res = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: fn, args }) });
+  const json = await res.json();
+  if (!json.ok) {
+    const er = json.error || 'Terjadi kesalahan saat menghubungi server.';
+    if (/^Aksi tidak dikenali/.test(er)) throw new Error('Server belum diperbarui. Hubungi petugas keamanan.');
+    throw new Error(er);
+  }
+  return json.data;
+}
+const detail = (v) => '<dl><dt>Nama tamu</dt><dd>' + esc(v.nama) + '</dd><dt>Instansi</dt><dd>' + esc(v.instansi) + '</dd><dt>Keperluan</dt><dd>' + esc(v.keperluan) + '</dd><dt>Jumlah</dt><dd>' + esc(v.jumlah) + ' orang</dd><dt>Tanggal</dt><dd>' + esc(tglID(v.tanggal)) + ', pukul ' + esc(v.jam) + '</dd></dl>';
+function done(v) {
+  const w = v.konfirmasiWaktu;
+  $('app').innerHTML = '<div class="card ok"><h2>Terima kasih, kunjungan sudah dikonfirmasi</h2>' + detail(v) +
+    '<div class="stamp">DIKONFIRMASI DIGITAL<br>' + esc(v.pegawai) + '<br>' + esc(tglID(w.slice(0, 10))) + ' ' + esc(w.slice(11, 16)) + ' WIB</div>' +
+    '<p class="cd">Konfirmasi Anda tercatat dan akan tampil sebagai tanda pada form tamu.</p></div>';
+}
+function ask(v) {
+  $('app').innerHTML = '<div class="card"><h2>Ada tamu yang ingin bertemu dengan ' + esc(v.pegawai) + '</h2>' + detail(v) +
+    '<p class="cd">Dengan menekan tombol di bawah, Anda mengonfirmasi bersedia menerima tamu tersebut. Waktu konfirmasi dicatat sebagai tanda tangan digital pada form tamu.</p>' +
+    '<div class="err" id="err" role="alert"></div><button id="go">Konfirmasi Kunjungan Tamu</button></div>';
+  $('go').onclick = async () => {
+    if (BUSY) return;
+    BUSY = true; $('go').disabled = true; $('go').textContent = 'Memproses...'; $('err').textContent = '';
+    try { done(await api('confirmVisit', TOKEN)); }
+    catch (e) { $('err').textContent = e.message; $('go').disabled = false; $('go').textContent = 'Konfirmasi Kunjungan Tamu'; }
+    finally { BUSY = false; }
+  };
+}
+(async () => {
+  if (!TOKEN) { $('app').innerHTML = '<div class="card err">Tautan tidak lengkap. Buka tautan dari pesan WhatsApp secara utuh.</div>'; return; }
+  try { const v = await api('getVisitByToken', TOKEN); v.konfirmasiWaktu ? done(v) : ask(v); }
+  catch (e) { $('app').innerHTML = '<div class="card err">' + esc(e.message) + '</div>'; }
+})();
+</script>
+</body>
+</html>
